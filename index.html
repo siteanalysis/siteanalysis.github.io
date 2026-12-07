@@ -61,64 +61,17 @@
   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"
 } }
 </script>
+<link rel="stylesheet" href="css/panel.css">
 <style>
-  :root {
-    --panel: rgba(22, 24, 28, 0.88);
-    --text: #e9e9ea;
-    --muted: #9a9ca3;
-    --line: rgba(255, 255, 255, 0.12);
-    --accent: #ff6a3d;
-  }
+  :root { --panel: rgba(22, 24, 28, 0.9); --map-l: 324px; /* where the map area starts, right of the panel */ }
   html, body, #cesiumContainer { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #111; }
-  body { font: 13px/1.4 -apple-system, BlinkMacSystemFont, "Inter", system-ui, sans-serif; color: var(--text); }
+  @media (min-width: 701px) {
+    #panel {
+      position: absolute; top: 12px; left: 12px; width: 300px; max-height: calc(100% - 24px); z-index: 20;
+      backdrop-filter: blur(8px); border: 1px solid var(--line); border-radius: 10px;
+    }
+  }
 
-  #panel {
-    position: absolute; top: 12px; left: 12px; width: 300px; max-height: calc(100% - 24px);
-    overflow-y: auto; background: var(--panel); backdrop-filter: blur(8px);
-    border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; box-sizing: border-box;
-  }
-  .brand { display: flex; align-items: center; gap: 9px; margin: 0 0 6px; }
-  .brand svg { width: 28px; height: 28px; flex-shrink: 0; color: var(--text); }
-  #panel h1 { font-size: 15px; line-height: 1.1; margin: 0; font-weight: 700; }
-  #panel h1 .tag { display: block; font-size: 10px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-top: 3px; }
-  #panel .sub { color: var(--muted); font-size: 12px; margin: 0 0 8px; }
-  #panel .sub a { color: var(--accent); }
-  section { border-top: 1px solid var(--line); padding: 10px 0 4px; }
-  section h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 8px; }
-  .row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
-  .row label { width: 78px; color: var(--muted); flex-shrink: 0; }
-  .row input[type=range] { flex: 1; accent-color: var(--accent); }
-  .row .val { width: 64px; white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
-  input[type=text], input[type=date], input[type=number] {
-    background: rgba(255,255,255,.06); color: var(--text); border: 1px solid var(--line);
-    border-radius: 6px; padding: 4px 6px; font: inherit; min-width: 0;
-  }
-  input[type=date] { color-scheme: dark; flex: 1; }
-  .credit { border-top: 1px solid var(--line); margin-top: 8px; padding-top: 8px; color: var(--muted); font-size: 11px; }
-  .credit a { color: var(--muted); text-decoration: underline; }
-  .btns { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
-  button {
-    background: rgba(255,255,255,.08); color: var(--text); border: 1px solid var(--line);
-    border-radius: 6px; padding: 5px 9px; font: inherit; cursor: pointer;
-  }
-  button:hover { background: rgba(255,255,255,.14); }
-  button.active { background: var(--accent); border-color: var(--accent); color: #111; }
-  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; font-variant-numeric: tabular-nums; }
-  .stats div span { color: var(--muted); display: block; font-size: 11px; }
-  .search { position: relative; margin-bottom: 8px; }
-  .search input { width: 100%; box-sizing: border-box; padding: 7px 9px; font-size: 14px; }
-  #results {
-    list-style: none; margin: 4px 0 0; padding: 4px; display: none;
-    background: #1d2025; border: 1px solid var(--line); border-radius: 6px;
-    position: absolute; left: 0; right: 0; z-index: 2; max-height: 260px; overflow-y: auto;
-  }
-  #results li { padding: 6px 8px; border-radius: 4px; cursor: pointer; }
-  #results li:hover, #results li.active { background: rgba(255,106,61,.25); }
-  #results li.empty { color: var(--muted); cursor: default; background: none; }
-  #hint {
-    position: absolute; bottom: 36px; left: 50%; transform: translateX(-50%);
-    background: var(--accent); color: #111; padding: 6px 12px; border-radius: 6px; display: none; font-weight: 600;
-  }
   .drop {
     display: block; border: 1px dashed var(--line); border-radius: 6px; padding: 10px; margin-bottom: 8px;
     text-align: center; color: var(--muted); cursor: pointer;
@@ -126,27 +79,71 @@
   .drop:hover, .drop.over { border-color: var(--accent); color: var(--text); }
   .drop input { display: none; }
   .drop b { color: var(--text); font-weight: 600; }
-  select {
-    background: rgba(255,255,255,.06); color: var(--text); border: 1px solid var(--line);
-    border-radius: 6px; padding: 4px 6px; font: inherit; color-scheme: dark;
+
+  /* --- Controls floating on the map --------------------------------------- */
+  .float {
+    position: absolute; z-index: 10; box-sizing: border-box; background: var(--panel); backdrop-filter: blur(8px);
+    border: 1px solid var(--line); border-radius: 10px;
   }
-  .msg { color: var(--muted); font-size: 12px; margin: 0 0 6px; }
-  .msg.err { color: #ff8a6b; }
-  .row input:disabled { opacity: .35; }
+  body:not(.ready) .float { display: none !important; } /* nothing to control until the scene is up */
+  #viewBar { top: 12px; right: 12px; display: flex; gap: 3px; padding: 3px; }
+  #viewBar button { background: none; border-color: transparent; }
+  #viewBar button:hover { background: rgba(255,255,255,.12); }
+
+  #sunBar {
+    left: calc(var(--map-l) + (100% - var(--map-l)) / 2); transform: translateX(-50%); bottom: 34px;
+    width: min(900px, 100% - var(--map-l) - 24px); padding: 8px 10px;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px;
+  }
+  #playBtn { min-width: 88px; }
+  .scrub { flex: 1 1 220px; min-width: 0; }
+  .scrub input { display: block; width: 100%; margin: 0; accent-color: var(--accent); }
+  /* Daylight strip under the slider; inset by half a thumb so it lines up with slider values. */
+  .daylight { height: 4px; margin: 5px 8px 3px; border-radius: 2px; background: rgba(255,255,255,.14); }
+  .hours { display: flex; justify-content: space-between; margin: 0 3px; font-size: 9.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .clock { font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; min-width: 50px; text-align: center; }
+  .dates { display: flex; align-items: center; gap: 4px; }
+  .dates button { padding: 4px 7px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .dates input { width: 122px; box-sizing: border-box; padding: 4px 6px; }
+
+  #hint, #nudge {
+    position: absolute; z-index: 11; top: 12px; left: calc(var(--map-l) + (100% - var(--map-l)) / 2);
+    transform: translateX(-50%); max-width: calc(100% - var(--map-l) - 24px); box-sizing: border-box;
+  }
+  #hint { background: var(--accent); color: #111; padding: 6px 12px; border-radius: 6px; display: none; font-weight: 600; }
+  #nudge { display: flex; align-items: center; gap: 4px; padding: 3px 3px 3px 12px; border-color: var(--accent); }
+  #nudge a { color: var(--text); text-decoration: none; padding: 4px 0; }
+  #nudge a b { color: var(--accent); }
+  #nudge button { background: none; border: 0; color: var(--muted); font-size: 16px; line-height: 1; padding: 4px 8px; }
+  @media (max-width: 1100px) { #hint, #nudge { top: 58px; } }
+
   #dropOverlay {
-    position: absolute; inset: 0; display: none; place-items: center; pointer-events: none;
+    position: absolute; inset: 0; z-index: 30; display: none; place-items: center; pointer-events: none;
     background: rgba(255,106,61,.12); border: 3px dashed var(--accent); font-size: 18px; font-weight: 600;
   }
   #loading { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); pointer-events: none; }
-  @media (max-width: 600px) { #panel { width: calc(100% - 24px); max-height: 45%; } }
+
+  @media (max-width: 700px) {
+    :root { --map-l: 0px; }
+    #viewBar { top: 8px; right: 8px; }
+    /* Keep the time bar and Cesium's attribution above the bottom sheet. */
+    #sunBar { left: 8px; right: 8px; width: auto; transform: none; bottom: calc(var(--sheet-h, 0px) + 30px); padding: 6px 8px; }
+    #playBtn { min-width: 0; }
+    .dates { flex: 1 1 100%; }
+    .dates input { flex: 1; width: auto; }
+    .cesium-viewer-bottom { bottom: var(--sheet-h, 0px) !important; }
+    #loading { bottom: var(--sheet-h, 0px); }
+  }
 </style>
 </head>
 <body>
 <div id="cesiumContainer"></div>
 <div id="loading">Loading terrain and buildings…</div>
 
-<div id="panel">
-  <div class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><g fill="currentColor">
+<aside id="panel">
+  <div class="panel-head">
+    <button class="grab" id="sheetToggle" aria-label="Show or hide the panel" aria-expanded="true"></button>
+    <div class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><g fill="currentColor">
   <rect x="2" y="2" width="14" height="12" rx="1.5"/>
   <rect x="20" y="2" width="22" height="12" rx="1.5"/>
   <rect x="46" y="2" width="16" height="20" rx="1.5"/>
@@ -157,50 +154,45 @@
   <rect x="46" y="46" width="16" height="16" rx="1.5"/>
 </g>
 <rect x="20" y="18" width="22" height="26" rx="1.5" fill="#ff6a3d"/></svg><h1>Koval <span class="tag">Site Analysis</span></h1></div>
-  <p class="sub">Free 3D massing and sun path tool for architects and students. Search a place, then place your massing on real terrain and buildings. Need Schwarzplan, road or parks diagrams? Open the <a href="diagrams.html">2D diagrams</a>.</p>
+    <nav class="modes" aria-label="View">
+      <a aria-current="page">3D model<small>Massing · sun path</small></a>
+      <a id="link2d" data-to2d href="diagrams.html">2D diagrams<small>Schwarzplan · roads</small></a>
+    </nav>
+  </div>
+  <p class="sub">Free 3D massing and sun path tool for architects and students. Search a place, then place your massing on real terrain and buildings.</p>
 
-  <section>
-    <h2>Site</h2>
+  <details class="step" id="stepSite" open>
+    <summary><span class="num">1</span>Site<span class="sum" id="sumSite"></span></summary>
     <div class="search">
       <input type="text" id="search" placeholder="Search city, address or place…" autocomplete="off" spellcheck="false">
       <ul id="results"></ul>
     </div>
     <div class="row">
-      <input type="text" id="coords" placeholder="lat, lon" style="flex:1">
+      <input type="text" id="coords" placeholder="lat, lon" aria-label="Latitude, longitude">
       <button id="goCoords">Go</button>
     </div>
+    <button class="primary" id="placeBtn">Place massing on the map</button>
     <div class="btns">
-      <button id="placeBtn">Place massing</button>
-      <button id="hideBtn">Hide buildings</button>
-      <button id="resetHidden">Restore</button>
+      <button id="hideBtn">Hide existing buildings</button>
+      <button id="resetHidden" disabled>Restore</button>
     </div>
-    <div class="btns">
-      <button id="viewPersp">Perspective</button>
-      <button id="viewTop">Top</button>
-      <button id="viewStreet">Street</button>
-    </div>
-    <div class="btns">
-      <button id="diagramsBtn">2D diagrams →</button>
-    </div>
-  </section>
+  </details>
 
-  <section>
-    <h2>Massing</h2>
-    <div class="row"><label>Width</label><input type="range" id="w" min="5" max="150" value="30"><span class="val" id="wv"></span></div>
-    <div class="row"><label>Depth</label><input type="range" id="d" min="5" max="150" value="20"><span class="val" id="dv"></span></div>
-    <div class="row"><label>Height</label><input type="range" id="h" min="3" max="300" value="36"><span class="val" id="hv"></span></div>
-    <div class="row"><label>Rotation</label><input type="range" id="rot" min="0" max="180" value="0"><span class="val" id="rotv"></span></div>
-    <div class="row"><label>Floor height</label><input type="range" id="fh" min="2.8" max="5" step="0.1" value="3.2"><span class="val" id="fhv"></span></div>
+  <details class="step" id="stepMassing">
+    <summary><span class="num">2</span>Massing<span class="sum" id="sumMassing"></span></summary>
+    <div class="row"><label for="w">Width</label><input type="range" id="w" min="5" max="150" value="30"><span class="val" id="wv"></span></div>
+    <div class="row"><label for="d">Depth</label><input type="range" id="d" min="5" max="150" value="20"><span class="val" id="dv"></span></div>
+    <div class="row"><label for="h">Height</label><input type="range" id="h" min="3" max="300" value="36"><span class="val" id="hv"></span></div>
+    <div class="row"><label for="rot">Rotation</label><input type="range" id="rot" min="0" max="180" value="0"><span class="val" id="rotv"></span></div>
+    <div class="row"><label for="fh">Floor height</label><input type="range" id="fh" min="2.8" max="5" step="0.1" value="3.2"><span class="val" id="fhv"></span></div>
     <div class="stats">
       <div><span>Footprint</span><b id="sFoot"></b></div>
       <div><span>Floors</span><b id="sFloors"></b></div>
       <div><span>GFA</span><b id="sGfa"></b></div>
       <div><span>Ground (ellipsoid)</span><b id="sElev"></b></div>
     </div>
-  </section>
 
-  <section>
-    <h2>Design model</h2>
+    <h3>Or use your own design model</h3>
     <label class="drop" id="dropZone">
       <input type="file" id="modelFile" multiple>
       <b>Upload model</b> or drop it on the map<br>
@@ -208,41 +200,63 @@
     </label>
     <p class="msg" id="modelMsg">From SketchUp, export COLLADA (.dae) or glTF. Rhino .3dm files load directly. Add .bin, .mtl and texture files in the same selection.</p>
     <div id="modelOpts" hidden>
-      <div class="row"><label>Units</label>
+      <div class="row"><label for="modelUnits">Units</label>
         <select id="modelUnits"><option value="mm">Millimetres</option><option value="cm">Centimetres</option><option value="m">Metres</option><option value="in">Inches</option><option value="ft">Feet</option></select>
       </div>
-      <div class="row"><label>Up axis</label>
+      <div class="row"><label for="modelUp">Up axis</label>
         <select id="modelUp"><option value="z">Z up (Rhino, SketchUp)</option><option value="y">Y up</option></select>
       </div>
-      <div class="row"><label>Tint</label><input type="checkbox" id="modelTint"><span class="msg" style="margin:0">massing orange</span></div>
+      <label class="check"><input type="checkbox" id="modelTint"> Tint massing orange</label>
       <div class="btns"><button id="modelRemove">Remove model</button></div>
     </div>
-  </section>
+  </details>
 
-  <section>
-    <h2>Sun &amp; shadows</h2>
-    <div class="row"><label>Date</label><input type="date" id="date"></div>
-    <div class="btns">
-      <button data-md="03-20">Mar equinox</button>
-      <button data-md="06-21">Jun solstice</button>
-      <button data-md="09-22">Sep equinox</button>
-      <button data-md="12-21">Dec solstice</button>
-    </div>
-    <div class="row"><label>Time</label><input type="range" id="time" min="0" max="1439" step="5" value="600"><span class="val" id="timev"></span></div>
-    <div class="row"><label>UTC offset</label><input type="number" id="utc" step="0.5" style="width:60px"><button id="playBtn" style="margin-left:auto">▶ Play day</button></div>
-    <div class="row"><label>Shadows</label><input type="checkbox" id="shadowsOn" checked></div>
+  <details class="step" id="stepSun">
+    <summary><span class="num">3</span>Sun &amp; shadows<span class="sum" id="sumSun"></span></summary>
+    <p class="msg">Scrub the time of day and pick a date on the bar over the map.</p>
+    <label class="check"><input type="checkbox" id="shadowsOn" checked> Cast shadows</label>
+    <div class="row"><label for="utc">UTC offset</label><input type="number" id="utc" step="0.5" style="width:60px"></div>
     <div class="stats">
       <div><span>Sun altitude</span><b id="sAlt"></b></div>
       <div><span>Sun azimuth</span><b id="sAz"></b></div>
       <div><span>Sunrise</span><b id="sRise"></b></div>
       <div><span>Sunset</span><b id="sSet"></b></div>
     </div>
-  </section>
+  </details>
   <footer class="credit">Koval · built by <a href="https://github.com/ConstantineMalynin" target="_blank" rel="noopener">Constantine Malynin</a> · <a href="https://github.com/siteanalysis/siteanalysis.github.io" target="_blank" rel="noopener">source</a></footer>
+</aside>
+
+<div id="viewBar" class="float" role="group" aria-label="Camera view">
+  <button id="viewPersp">Perspective</button>
+  <button id="viewTop">Top</button>
+  <button id="viewStreet">Street</button>
 </div>
-<div id="hint"></div>
+
+<div id="sunBar" class="float" role="group" aria-label="Sun study">
+  <button id="playBtn">▶ Play day</button>
+  <div class="scrub">
+    <input type="range" id="time" min="0" max="1439" step="5" value="600" aria-label="Time of day">
+    <div class="daylight" id="daylight"></div>
+    <div class="hours" aria-hidden="true"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+  </div>
+  <output class="clock" id="timev"></output>
+  <div class="dates">
+    <button data-md="03-20" title="March equinox">Mar 20</button>
+    <button data-md="06-21" title="June solstice">Jun 21</button>
+    <button data-md="09-22" title="September equinox">Sep 22</button>
+    <button data-md="12-21" title="December solstice">Dec 21</button>
+    <input type="date" id="date" aria-label="Date">
+  </div>
+</div>
+
+<div id="hint" role="status"></div>
+<div id="nudge" class="float" hidden>
+  <a id="nudgeLink" data-to2d href="diagrams.html">Massing placed. See this site as <b>2D diagrams →</b></a>
+  <button id="nudgeClose" aria-label="Dismiss">×</button>
+</div>
 <div id="dropOverlay">Drop model to place it on the site</div>
 
+<script src="js/sheet.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 const { Math: CMath } = Cesium;
@@ -288,7 +302,15 @@ async function main() {
   await setSite(site.lon, site.lat);
   flyTo('persp');
   $('loading').remove();
+  document.body.classList.add('ready');
 }
+
+// --- Steps -----------------------------------------------------------------
+// The panel walks 1 Site → 2 Massing → 3 Sun. Later steps start collapsed and open as the
+// user gets to them; a site arriving in the URL (from the diagrams view or a shared link)
+// opens everything. Any step can still be toggled by hand.
+const openSteps = (...ids) => ids.forEach((id) => { $(id).open = true; });
+if (urlParams.has('lat') && urlParams.has('lon')) openSteps('stepMassing', 'stepSun');
 
 // --- Search ----------------------------------------------------------------
 let geocoder, searchResults = [], activeResult = -1, searchSeq = 0, searchTimer;
@@ -381,14 +403,17 @@ async function selectResult(result) {
   $('utc').dataset.auto = 'true';
   await setSite(CMath.toDegrees(carto.longitude), CMath.toDegrees(carto.latitude));
   flyTo('persp');
-  showHint('Click "Place massing", then click your plot');
-  setTimeout(() => { if (mode === 'none') $('hint').style.display = 'none'; }, 4000);
+  openSteps('stepMassing');
+  showHint('Next: "Place massing on the map", then click your plot');
+  setTimeout(() => { if (mode === 'none') $('hint').style.display = 'none'; }, 5000);
 }
 
 // --- Buildings -------------------------------------------------------------
 function applyBuildingStyle() {
   const show = [...hiddenIds].map((id) => '${elementId} !== ' + id).join(' && ') || 'true';
   osm.style = new Cesium.Cesium3DTileStyle({ show, color: "color('#e9e5dd')" });
+  $('resetHidden').disabled = !hiddenIds.size;
+  $('resetHidden').textContent = hiddenIds.size ? `Restore (${hiddenIds.size})` : 'Restore';
 }
 
 // --- Massing ---------------------------------------------------------------
@@ -414,6 +439,34 @@ function createMassing() {
 
 // Box sliders, or the bounding box of an uploaded model.
 const massingDims = () => (design ? { ...massingCfg, ...design.size } : massingCfg);
+
+// Links to the diagrams view (the 2D tab and the nudge chip) are plain links. Refresh their
+// query just before any activation so the diagrams open on the current site and massing
+// (new-tab and keyboard use included). Bound outside bindUI so the switch still works when
+// the 3D scene fails to load.
+function syncDiagramsLinks() {
+  const { w, d, h, rot } = massingDims();
+  const r = (n) => Math.round(n * 10) / 10;
+  const p = new URLSearchParams({ lat: site.lat.toFixed(6), lon: site.lon.toFixed(6), w: r(w), d: r(d), h: r(h), rot });
+  document.querySelectorAll('a[data-to2d]').forEach((a) => { a.href = `diagrams.html?${p}`; });
+}
+for (const a of document.querySelectorAll('a[data-to2d]')) {
+  for (const ev of ['pointerdown', 'focus', 'click', 'auxclick', 'contextmenu']) a.addEventListener(ev, syncDiagramsLinks);
+}
+
+// One-time pointer to the diagrams view, shown the first time a massing is placed.
+const NUDGE_KEY = 'koval:nudge2d';
+function showNudge() {
+  try {
+    if (localStorage.getItem(NUDGE_KEY)) return;
+    localStorage.setItem(NUDGE_KEY, '1');
+  } catch {
+    return; // no storage: skip the nudge rather than repeat it on every placement
+  }
+  $('nudge').hidden = false;
+  setTimeout(() => { $('nudge').hidden = true; }, 15000);
+}
+$('nudgeClose').addEventListener('click', () => { $('nudge').hidden = true; });
 
 function updateMassing() {
   const { w, d, h, rot, fh } = massingDims();
@@ -442,6 +495,7 @@ function updateMassing() {
   $('sFloors').textContent = floors;
   $('sGfa').textContent = fmt(w * d * floors) + ' m²';
   $('sElev').textContent = site.h.toFixed(1) + ' m';
+  $('sumMassing').textContent = design ? design.name : `${fmt(w)} × ${fmt(d)} × ${fmt(h)} m`;
 }
 
 async function setSite(lon, lat) {
@@ -449,6 +503,7 @@ async function setSite(lon, lat) {
   const [c] = await Cesium.sampleTerrainMostDetailed(viewer.terrainProvider, [Cesium.Cartographic.fromDegrees(lon, lat)]);
   site.h = c.height || 0;
   $('coords').value = `${lat.toFixed(6)}, ${lon.toFixed(6)}`;
+  $('sumSite').textContent = `${lat.toFixed(4)}, ${lon.toFixed(4)}`;
   if ($('utc').dataset.auto !== 'false') $('utc').value = Math.round(lon / 15);
   updateMassing();
   updateSun();
@@ -581,6 +636,23 @@ function updateSun() {
   const times = SunCalc.getTimes(date, site.lat, site.lon);
   $('sRise').textContent = localHHMM(times.sunrise);
   $('sSet').textContent = localHHMM(times.sunset);
+
+  const md = $('date').value.slice(5);
+  document.querySelectorAll('[data-md]').forEach((b) => b.classList.toggle('active', b.dataset.md === md));
+  const [, m, d] = $('date').value.split('-').map(Number);
+  $('sumSun').textContent = `${d} ${MONTHS[m - 1]} · ${hhmm(mins)}`;
+  paintDaylight(localMins(times.sunrise), localMins(times.sunset), SunCalc.getPosition(times.solarNoon, site.lat, site.lon).altitude > 0);
+}
+
+// Colours the strip under the time slider: daylight between sunrise and sunset, in local clock time.
+function paintDaylight(rise, set, upAtNoon) {
+  const day = '#ffd27a', night = 'rgba(255,255,255,.14)';
+  const pct = (mins) => `${(mins / 14.4).toFixed(1)}%`;
+  let bg;
+  if (rise === null || set === null) bg = upAtNoon ? day : night; // polar day or polar night
+  else if (rise < set) bg = `linear-gradient(to right, ${night} ${pct(rise)}, ${day} ${pct(rise)} ${pct(set)}, ${night} ${pct(set)})`;
+  else bg = `linear-gradient(to right, ${day} ${pct(set)}, ${night} ${pct(set)} ${pct(rise)}, ${day} ${pct(rise)})`; // UTC offset far from solar time
+  $('daylight').style.background = bg;
 }
 
 let playTimer = null;
@@ -629,12 +701,6 @@ function bindUI() {
   $('viewPersp').addEventListener('click', () => flyTo('persp'));
   $('viewTop').addEventListener('click', () => flyTo('top'));
   $('viewStreet').addEventListener('click', () => flyTo('street'));
-  $('diagramsBtn').addEventListener('click', () => {
-    const { w, d, h, rot } = massingDims();
-    const r = (n) => Math.round(n * 10) / 10;
-    const p = new URLSearchParams({ lat: site.lat.toFixed(6), lon: site.lon.toFixed(6), w: r(w), d: r(d), h: r(h), rot });
-    location.href = `diagrams.html?${p}`;
-  });
   $('goCoords').addEventListener('click', goToCoords);
   $('coords').addEventListener('keydown', (e) => { if (e.key === 'Enter') goToCoords(); });
 
@@ -652,8 +718,11 @@ function bindUI() {
       const c = Cesium.Cartographic.fromCartesian(ground);
       await setSite(CMath.toDegrees(c.longitude), CMath.toDegrees(c.latitude));
       setMode('none');
+      openSteps('stepMassing', 'stepSun');
+      showNudge();
     }
   }, Cesium.ScreenSpaceEventType.LEFT_CLICK);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && mode !== 'none') setMode('none'); });
 }
 
 async function goToCoords() {
@@ -662,15 +731,21 @@ async function goToCoords() {
   $('utc').dataset.auto = 'true';
   await setSite(lon, lat);
   flyTo('persp');
+  openSteps('stepMassing');
 }
 
+// 'place' and 'hide' wait for clicks on the map; the armed button, the hint and a crosshair say so.
 function setMode(m) {
   mode = m;
   $('placeBtn').classList.toggle('active', m === 'place');
+  $('placeBtn').textContent = m === 'place' ? 'Click your plot · Esc to cancel' : 'Place massing on the map';
   $('hideBtn').classList.toggle('active', m === 'hide');
+  $('hideBtn').textContent = m === 'hide' ? 'Done hiding' : 'Hide existing buildings';
+  viewer.canvas.style.cursor = m === 'none' ? '' : 'crosshair';
   if (m === 'place') showHint('Click on the ground to place the massing');
   else if (m === 'hide') showHint('Click existing buildings to remove them from the site');
   else $('hint').style.display = 'none';
+  if (m !== 'none') window.collapseSheet(); // phones: get the panel out of the way of the map
 }
 
 function showHint(text) { $('hint').textContent = text; $('hint').style.display = 'block'; }
@@ -678,11 +753,16 @@ function showHint(text) { $('hint').textContent = text; $('hint').style.display 
 // --- Formatting ------------------------------------------------------------
 const fmt = (n) => Math.round(n).toLocaleString();
 const hhmm = (mins) => `${String(Math.floor(mins / 60)).padStart(2, '0')}:${String(mins % 60).padStart(2, '0')}`;
-function localHHMM(date) {
-  if (!date || isNaN(date)) return '—';
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+// Minutes after local midnight (by the UTC offset field), or null when the sun doesn't rise or set.
+function localMins(date) {
+  if (!date || isNaN(date)) return null;
   const offset = Number($('utc').value) || 0;
-  const mins = Math.round(((date.getTime() / 60000 + offset * 60) % 1440 + 1440) % 1440);
-  return hhmm(mins);
+  return Math.round(((date.getTime() / 60000 + offset * 60) % 1440 + 1440) % 1440);
+}
+function localHHMM(date) {
+  const mins = localMins(date);
+  return mins === null ? '—' : hhmm(mins);
 }
 function compass(deg) {
   return ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][Math.round(deg / 45) % 8];

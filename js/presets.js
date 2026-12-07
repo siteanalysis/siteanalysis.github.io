@@ -153,6 +153,50 @@ export const PRESETS = [
   },
 ];
 
+// --- Preset picker thumbnails ------------------------------------------------
+// One toy neighbourhood (blocks, a park, a river, a few streets) drawn in each preset's
+// palette, so the picker shows what a diagram looks like before it is clicked.
+const T_BLOCKS = [[2, 2, 8, 6], [12, 2, 8, 6], [22, 2, 12, 6], [2, 10, 8, 4], [2, 16, 8, 5], [22, 10, 5, 11], [29, 10, 5, 5], [29, 17, 5, 4]];
+const T_BLOCK_USES = ['residential', 'retail', 'education', 'residential', 'offices', 'culture', 'healthcare', 'sport'];
+const T_PARK = [12, 10, 8, 11];
+const T_ALL = [0, 0, 36, 36];
+const T_WATER = 'M0 27c7-3 12 3 19 0s11-4 17-1v10H0z';
+const T_ROADS = [['service', 'M0 15h11M28 16h8'], ['residential', 'M11 0v23M28 9v14'], ['tertiary', 'M0 9h36'], ['secondary', 'M21 0v23'], ['primary', 'M0 23h36']];
+
+const tRect = ([x, y, w, h], color, extra = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${color}"${extra}/>`;
+const tLine = (d, color, width, extra = '') => `<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}"${extra}/>`;
+const tBlocks = (color) => T_BLOCKS.map((b) => tRect(b, color)).join('');
+const tWater = (color) => `<path d="${T_WATER}" fill="${color}"/>`;
+const useColor = (id) => USES.find((u) => u.id === id).color;
+const transitColor = (id) => TRANSIT.find((t) => t.id === id).color;
+
+const THUMBS = {
+  schwarzplan: () => tWater(WATER) + tBlocks(NAVY),
+  buildings: () => tWater('#e4e6f7')
+    + T_BLOCKS.map(([x, y, w, h]) => tRect([x, y + 1.5, w, h], '#5f57a8') + tRect([x, y - 0.5, w, h], '#c3bdee')).join(''),
+  classification: () => tWater('#e6eaf8') + T_BLOCKS.map((b, i) => tRect(b, useColor(T_BLOCK_USES[i]))).join(''),
+  roads: () => tWater('#e3e8fa') + tBlocks('#f1f0f4')
+    + T_ROADS.map(([cls, d]) => {
+      const c = ROAD_CLASSES.find((r) => r.id === cls);
+      return tLine(d, c.color, Math.max(0.6, c.width * 0.75));
+    }).join(''),
+  transport: () => tRect(T_ALL, '#5c5c5c') + tWater('#494949') + tBlocks('#6e6e6e')
+    + T_ROADS.slice(1).map(([, d]) => tLine(d, '#d4e157', 0.6, ' opacity=".6"')).join('')
+    + tLine('M0 32C12 24 22 16 36 5', transitColor('train'), 2)
+    + tLine('M16 0v36', transitColor('subway'), 2)
+    + tLine('M0 9h36', transitColor('tram'), 1.6),
+  'parks-sat': () => tRect(T_ALL, '#8d8d8d') + tWater('#707070') + tBlocks('#a6a6a6') + tRect(T_PARK, '#8cc63f', ' opacity=".85"'),
+  'parks-cutout': () => tWater('#e3e8fa') + tBlocks('#e4e4e9') + tRect(T_PARK, '#46603f')
+    + [[14.5, 12.5, 1.6], [17.5, 15, 1.9], [14.8, 18, 1.5]].map(([cx, cy, r]) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#6a8a5e"/>`).join(''),
+  'parks-access': () => tRect(T_ALL, '#fbfbf7')
+    + tRect([7, 5, 18, 21], '#b5d46a', ' rx="5" fill-opacity=".35" stroke="#b5d46a" stroke-width=".8" stroke-dasharray="1.6 1.2"')
+    + tWater('#e3e8fa') + tBlocks('#d6d6d6') + tRect(T_PARK, '#8cc63f'),
+};
+
+export function thumbSVG(id) {
+  return `<svg viewBox="0 0 36 36" aria-hidden="true">${THUMBS[id]?.() ?? ''}</svg>`;
+}
+
 // Layers drawn on top of every preset.
 export function overlaySpecs({ showSite, showIso, showSwot }) {
   const specs = [];

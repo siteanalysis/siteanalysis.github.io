@@ -113,11 +113,15 @@ The committed `config.js` holds a Cesium ion token restricted to the live domain
 .
 ├── index.html          # 3D massing and sun study (CesiumJS)
 ├── diagrams.html       # 2D diagram sheets (MapLibre + SVG export)
+├── css/
+│   └── panel.css       # Panel styles shared by both views, incl. the phone bottom sheet
 ├── js/
 │   ├── diagrams.js     # Diagrams page state, UI and export
-│   ├── presets.js      # Layer definitions for every preset, overlay and SWOT category
+│   ├── presets.js      # Layer definitions for every preset, overlay and SWOT category, picker thumbnails
 │   ├── render.js       # Canvas and SVG rendering, legend, scale bar, north arrow
-│   └── osm.js          # Vector tile loading, geocoding and isochrones
+│   ├── osm.js          # Vector tile loading, geocoding and isochrones
+│   ├── model.js        # Design model import for the 3D view
+│   └── sheet.js        # Collapsible bottom sheet for phones, shared by both views
 ├── logo/               # Koval mark, lockups and avatars
 ├── config.js           # Cesium ion token (restricted to the live site)
 └── config.example.js   # Template for your own token

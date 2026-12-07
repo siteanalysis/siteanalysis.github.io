@@ -1,5 +1,5 @@
 /* global maplibregl, turf, terraDraw, terraDrawMaplibreGlAdapter */
-import { PRESETS, SWOT, overlaySpecs } from './presets.js';
+import { PRESETS, SWOT, overlaySpecs, thumbSVG } from './presets.js';
 import { bboxAround, loadArea, fetchIsochrones, searchPlaces, siteFootprint } from './osm.js';
 import {
   drawCanvas, buildSVG, legendSVG, scaleBarSVG, northSVG, titleSVG, creditSVG,
@@ -450,6 +450,7 @@ function setTool(tool) {
   };
   $('swotHint').textContent = state.tool === 'erase' ? 'Click a SWOT drawing to delete it' : hints[geom] || 'Pick a category, then draw on the map.';
   $('mapWrap').style.cursor = state.tool === 'erase' ? 'crosshair' : '';
+  if (state.tool) window.collapseSheet?.(); // phones: drawing happens on the map
 }
 
 function onMapClick(e) {
@@ -556,7 +557,7 @@ function setStatus(text, error = false) {
 }
 
 function buildPanel() {
-  $('presets').innerHTML = PRESETS.map((p) => `<button data-preset="${p.id}">${presetLabel(p)}</button>`).join('');
+  $('presets').innerHTML = PRESETS.map((p) => `<button data-preset="${p.id}">${thumbSVG(p.id)}<span>${presetLabel(p)}</span></button>`).join('');
   $('presets').addEventListener('click', (e) => {
     const id = e.target.closest('[data-preset]')?.dataset.preset;
     if (!id) return;
@@ -598,6 +599,8 @@ function buildPanel() {
     state.radius = Number($('radius').value);
     $('radiusVal').textContent = `${state.radius} m`;
   });
+  // The area reloads by itself when the site or the radius changes; the button is for retries.
+  $('radius').addEventListener('change', loadData);
   $('reloadBtn').addEventListener('click', loadData);
 
   $('titleInput').addEventListener('input', () => {
@@ -645,7 +648,7 @@ function buildPanel() {
 }
 
 function presetLabel(p) {
-  return { 'parks-sat': 'Parks · aerial', 'parks-cutout': 'Parks · cut-out', 'parks-access': 'Park access' }[p.id] || p.title;
+  return { 'parks-sat': 'Parks · aerial', 'parks-cutout': 'Parks · cutout', 'parks-access': 'Park access' }[p.id] || p.title;
 }
 
 function syncPanel() {
