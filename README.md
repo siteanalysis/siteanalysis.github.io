@@ -21,7 +21,7 @@
 </p>
 
 <p align="center">
-  <a href="https://siteanalysis.github.io"><img src="og-3d.png" alt="Koval 3D view: an orange massing volume among white OSM buildings in Manhattan, with the massing and sun panel on the left" width="900"></a>
+  <a href="https://siteanalysis.github.io"><img src="og-3d.png" alt="Koval 3D view: an orange massing volume among white OSM buildings in Manhattan, with the step-by-step panel on the left and the sun bar along the bottom" width="900"></a>
 </p>
 
 ## Why Koval?
