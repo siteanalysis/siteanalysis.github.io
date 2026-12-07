@@ -313,17 +313,18 @@ const openSteps = (...ids) => ids.forEach((id) => { $(id).open = true; });
 if (urlParams.has('lat') && urlParams.has('lon')) openSteps('stepMassing', 'stepSun');
 
 // --- Search ----------------------------------------------------------------
-let geocoder, searchResults = [], activeResult = -1, searchSeq = 0, searchTimer;
+// Same place search as the diagrams view (Photon, via js/osm.js), so both views find the same
+// places. Results are { label, lon, lat }.
+let osmLib, searchResults = [], activeResult = -1, searchSeq = 0, searchTimer;
 
 function bindSearch() {
-  geocoder = new Cesium.IonGeocoderService({ scene: viewer.scene });
   const input = $('search');
 
   input.addEventListener('input', () => {
     clearTimeout(searchTimer);
     const q = input.value.trim();
     if (q.length < 2) return renderResults([]);
-    searchTimer = setTimeout(() => runSearch(q, Cesium.GeocodeType.AUTOCOMPLETE), 250);
+    searchTimer = setTimeout(() => runSearch(q), 300);
   });
 
   input.addEventListener('keydown', async (e) => {
@@ -338,7 +339,7 @@ function bindSearch() {
       if (activeResult >= 0 && searchResults[activeResult]) return selectResult(searchResults[activeResult]);
       const q = input.value.trim();
       if (!q) return;
-      const found = await runSearch(q, Cesium.GeocodeType.SEARCH);
+      const found = await runSearch(q);
       if (found.length) selectResult(found[0]);
     } else if (e.key === 'Escape') {
       renderResults([]);
@@ -352,10 +353,11 @@ function bindSearch() {
   });
 }
 
-async function runSearch(query, type) {
+async function runSearch(query) {
   const seq = ++searchSeq;
   try {
-    const found = await geocoder.geocode(query, type);
+    osmLib ||= await import('./js/osm.js');
+    const found = await osmLib.searchPlaces(query);
     if (seq !== searchSeq) return found; // a newer query superseded this one
     activeResult = -1;
     renderResults(found, query);
@@ -383,7 +385,7 @@ function renderResults(list, query) {
   }
   list.forEach((r, i) => {
     const li = document.createElement('li');
-    li.textContent = r.displayName;
+    li.textContent = r.label;
     if (i === activeResult) li.className = 'active';
     li.addEventListener('mousedown', (e) => { e.preventDefault(); selectResult(r); });
     ul.appendChild(li);
@@ -392,16 +394,12 @@ function renderResults(list, query) {
 }
 
 async function selectResult(result) {
-  $('search').value = result.displayName;
+  $('search').value = result.label;
   renderResults([]);
   $('search').blur();
 
-  const dest = result.destination;
-  const carto = dest instanceof Cesium.Rectangle
-    ? Cesium.Rectangle.center(dest)
-    : Cesium.Cartographic.fromCartesian(dest);
   $('utc').dataset.auto = 'true';
-  await setSite(CMath.toDegrees(carto.longitude), CMath.toDegrees(carto.latitude));
+  await setSite(result.lon, result.lat);
   flyTo('persp');
   openSteps('stepMassing');
   showHint('Next: "Place massing on the map", then click your plot');
